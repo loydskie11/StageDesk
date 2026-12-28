@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { LayerContent, LowerThirdAccent, OverlayState, TimerOverlayConfig } from '../shared/types';
 import { buildMediaUrl, formatTimecode, scaleModeToObjectFit } from '../shared/mapping';
 
@@ -56,6 +56,7 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({
   compact = false,
 }) => {
   const { standby, logo, lowerThird, images = [], timer } = overlays;
+  const standbyVideoRef = useRef<HTMLVideoElement | null>(null);
   const [nowMs, setNowMs] = useState(() => Date.now());
 
   // Tick smoothly at 150ms only while the countdown timer is actively running
@@ -69,6 +70,20 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({
   const showStandby =
     Boolean(standby.filePath) &&
     (standby.enabled || (standby.showWhenBlank && activeLayerKind === 'black'));
+
+  // Pause hidden standby motion video after fade-out to save GPU/CPU decode overhead
+  useEffect(() => {
+    const v = standbyVideoRef.current;
+    if (!v || standby.mediaKind !== 'video') return;
+    if (showStandby) {
+      void v.play().catch(() => {});
+      return;
+    }
+    const t = window.setTimeout(() => {
+      v.pause();
+    }, Math.max(280, transitionDurationMs + 80));
+    return () => window.clearTimeout(t);
+  }, [showStandby, standby.mediaKind, standby.filePath, transitionDurationMs]);
 
   const activePreset =
     lowerThird.presets.find((p) => p.id === lowerThird.activePresetId) ?? lowerThird.presets[0] ?? null;
@@ -124,12 +139,14 @@ export const OverlayLayer: React.FC<OverlayLayerProps> = ({
         >
           {standby.mediaKind === 'video' ? (
             <video
+              ref={standbyVideoRef}
               key={standby.filePath}
               src={buildMediaUrl(standby.filePath)}
-              autoPlay
+              autoPlay={showStandby}
               loop
               muted
               playsInline
+              preload="metadata"
               className="h-full w-full"
               style={{ objectFit: scaleModeToObjectFit(standby.scaleMode) }}
             />

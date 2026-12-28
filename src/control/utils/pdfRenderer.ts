@@ -41,56 +41,65 @@ export async function renderPdfToSlides(
 
     const loadingTask = pdfjsLib.getDocument({ data: bytes });
     const pdf = await loadingTask.promise;
-    const total = pdf.numPages;
+    try {
+      const total = pdf.numPages;
 
-    if (total <= 0) {
-      return { success: false, slides: [], slideCount: 0, error: 'PDF contains no pages.' };
-    }
-
-    onProgress(0, total);
-    const slides: SlideInfo[] = [];
-
-    for (let pageNum = 1; pageNum <= total; pageNum++) {
-      const page = await pdf.getPage(pageNum);
-      const baseViewport = page.getViewport({ scale: 1 });
-      // Render crisp 1920px-wide Full HD slide PNG (clamped so portrait posters stay crisp too)
-      const targetScale = Math.min(3.5, Math.max(1.2, 1920 / Math.max(baseViewport.width, 1)));
-      const viewport = page.getViewport({ scale: targetScale });
-
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(viewport.width);
-      canvas.height = Math.round(viewport.height);
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        throw new Error('Could not initialize 2D canvas context for PDF rendering.');
+      if (total <= 0) {
+        return { success: false, slides: [], slideCount: 0, error: 'PDF contains no pages.' };
       }
 
-      // Fill clean white page background before rendering PDF page
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      onProgress(0, total);
+      const slides: SlideInfo[] = [];
 
-      await page.render({ canvasContext: ctx, viewport }).promise;
+      for (let pageNum = 1; pageNum <= total; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const canvas = document.createElement('canvas');
+        try {
+          const baseViewport = page.getViewport({ scale: 1 });
+          // Render crisp 1920px-wide Full HD slide PNG (clamped so portrait posters stay crisp too)
+          const targetScale = Math.min(3.5, Math.max(1.2, 1920 / Math.max(baseViewport.width, 1)));
+          const viewport = page.getViewport({ scale: targetScale });
 
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Failed to encode PDF page PNG'))), 'image/png');
-      });
-      const pngBytes = new Uint8Array(await blob.arrayBuffer());
-      const { imagePath } = await window.stageDesk.savePdfCachePage(cacheCheck.cacheDir, pageNum, pngBytes);
+          canvas.width = Math.round(viewport.width);
+          canvas.height = Math.round(viewport.height);
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            throw new Error('Could not initialize 2D canvas context for PDF rendering.');
+          }
 
-      slides.push({
-        index: pageNum,
-        imagePath,
-        title: `Page ${pageNum}`,
-        notes: '',
-      });
+          // Fill clean white page background before rendering PDF page
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      canvas.width = 0;
-      canvas.height = 0;
-      onProgress(pageNum, total);
+          await page.render({ canvasContext: ctx, viewport }).promise;
+
+          const blob = await new Promise<Blob>((resolve, reject) => {
+            canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Failed to encode PDF page PNG'))), 'image/png');
+          });
+          const pngBytes = new Uint8Array(await blob.arrayBuffer());
+          const { imagePath } = await window.stageDesk.savePdfCachePage(cacheCheck.cacheDir, pageNum, pngBytes);
+
+          slides.push({
+            index: pageNum,
+            imagePath,
+            title: `Page ${pageNum}`,
+            notes: '',
+          });
+        } finally {
+          canvas.width = 0;
+          canvas.height = 0;
+          page.cleanup();
+        }
+
+        onProgress(pageNum, total);
+      }
+
+      await window.stageDesk.finalizePdfCache(cacheCheck.cacheDir, filePath, slides);
+      return { success: true, slides, slideCount: slides.length, cached: false };
+    } finally {
+      await pdf.destroy().catch(() => {});
+      await loadingTask.destroy().catch(() => {});
     }
-
-    await window.stageDesk.finalizePdfCache(cacheCheck.cacheDir, filePath, slides);
-    return { success: true, slides, slideCount: slides.length, cached: false };
   } catch (err) {
     return {
       success: false,

@@ -474,6 +474,7 @@ export const ActiveDeckInspector: React.FC<ActiveDeckInspectorProps> = ({
                     <div
                       key={`${slide.index}-${slide.imagePath}`}
                       onClick={() => onSlideGoto(slide.index, deckTarget)}
+                      style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 120px' }}
                       className={`group relative flex flex-col overflow-hidden rounded-md border bg-[#0a0b0d] text-left transition cursor-pointer ${borderClass}`}
                     >
                       <div className="relative aspect-video w-full bg-black overflow-hidden">
@@ -481,6 +482,7 @@ export const ActiveDeckInspector: React.FC<ActiveDeckInspectorProps> = ({
                           src={buildMediaUrl(slide.imagePath)}
                           alt={slide.title}
                           loading="lazy"
+                          decoding="async"
                           draggable={false}
                           className="h-full w-full object-contain"
                         />

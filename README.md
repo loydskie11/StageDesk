@@ -16,6 +16,10 @@ Grab the latest standalone build from **[GitHub Releases](https://github.com/loy
 
 > **SmartScreen note:** Because releases are indie-built and not EV code-signed, Windows may show *"Windows protected your PC"* on first launch. Click **More info → Run anyway** (or build directly from source below).
 
+### System Requirements
+- **Minimum:** Windows 10/11 (64-bit), Dual-Core CPU (Intel Core i3 / Celeron / Ryzen 3), **4 GB RAM** (enable **Low-RAM Mode** in the center console on 4 GB laptops), integrated graphics + HDMI/VGA output.
+- **Recommended:** Quad-Core CPU (Core i5 / Ryzen 5+), **8 GB+ RAM**, SSD, and Microsoft PowerPoint installed (only needed for `.pptx` import; PDFs, AVPs, images, Chrome, and Webcam work without Office).
+
 ---
 
 ## What's New in v2.2.0

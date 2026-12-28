@@ -256,6 +256,7 @@ export interface SwitcherState {
   autoPlayOnTake: boolean;
   autoAdvancePreview: boolean;
   directLiveSlideNav: boolean;
+  litePreviewMode: boolean;
 
   toast: { text: string; tone: 'info' | 'success' | 'warn' | 'error' } | null;
 
@@ -275,6 +276,7 @@ export interface SwitcherState {
   setAutoPlayOnTake: (val: boolean) => void;
   setAutoAdvancePreview: (val: boolean) => void;
   setDirectLiveSlideNav: (val: boolean) => void;
+  setLitePreviewMode: (val: boolean) => void;
   showToast: (text: string, tone?: 'info' | 'success' | 'warn' | 'error') => void;
   clearToast: () => void;
 
@@ -544,6 +546,13 @@ export const useSwitcherStore = create<SwitcherState>((set, get) => ({
   autoPlayOnTake: true,
   autoAdvancePreview: true,
   directLiveSlideNav: true,
+  litePreviewMode: (() => {
+    try {
+      return typeof localStorage !== 'undefined' && localStorage.getItem('stagedesk.liteMode') === '1';
+    } catch {
+      return false;
+    }
+  })(),
 
   toast: null,
 
@@ -631,6 +640,16 @@ export const useSwitcherStore = create<SwitcherState>((set, get) => ({
   setAutoPlayOnTake: (autoPlayOnTake) => set({ autoPlayOnTake }),
   setAutoAdvancePreview: (autoAdvancePreview) => set({ autoAdvancePreview }),
   setDirectLiveSlideNav: (directLiveSlideNav) => set({ directLiveSlideNav }),
+  setLitePreviewMode: (litePreviewMode) => {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem('stagedesk.liteMode', litePreviewMode ? '1' : '0');
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    set({ litePreviewMode });
+  },
   showToast: (text, tone = 'info') => set({ toast: { text, tone } }),
   clearToast: () => set({ toast: null }),
 

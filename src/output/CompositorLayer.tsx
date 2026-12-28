@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { EndAction, LayerContent, OutputTelemetry, WebNavCommand, WindowCropConfig } from '../shared/types';
 import { buildMediaUrl, scaleModeToObjectFit } from '../shared/mapping';
 import { applyLayerCrossfadeTransition, type CrossfadeAnimation } from '../shared/transition';
@@ -69,6 +69,20 @@ export const CompositorLayer: React.FC<CompositorLayerProps> = ({
   const lastAudioTakeRef = useRef<string>('');
   const pendingTrimSeekRef = useRef<boolean>(false);
   const trimEndFiredRef = useRef<boolean>(false);
+  const lastTelemetrySigRef = useRef<string>('');
+  const [shouldRenderContent, setShouldRenderContent] = useState<boolean>(isActive);
+
+  // Release inactive heavy media/capture decoders once fade-out completes
+  useEffect(() => {
+    if (isActive) {
+      setShouldRenderContent(true);
+      return;
+    }
+    const t = window.setTimeout(() => {
+      setShouldRenderContent(false);
+    }, Math.max(80, transitionDurationMs + 100));
+    return () => window.clearTimeout(t);
+  }, [isActive, transitionDurationMs, transitionToken]);
 
   const trimStart =
     typeof content.trimStartSec === 'number' && Number.isFinite(content.trimStartSec)
@@ -285,7 +299,7 @@ export const CompositorLayer: React.FC<CompositorLayerProps> = ({
       }
     };
 
-    if (!isCaptureKind || !content.liveSourceId) {
+    if (!shouldRenderContent || !isCaptureKind || !content.liveSourceId) {
       cleanupStream();
       return;
     }
@@ -334,7 +348,7 @@ export const CompositorLayer: React.FC<CompositorLayerProps> = ({
       cancelled = true;
       cleanupStream();
     };
-  }, [isCaptureKind, content.kind, content.liveSourceId, content.mediaId, isActive, onTelemetry]);
+  }, [shouldRenderContent, isCaptureKind, content.kind, content.liveSourceId, content.mediaId, isActive, onTelemetry]);
 
   // Report live playback telemetry when this layer is active (~10Hz)
   useEffect(() => {
@@ -358,19 +372,27 @@ export const CompositorLayer: React.FC<CompositorLayerProps> = ({
       }
     };
 
-    const emit = () => {
+    const emit = (force = false) => {
       if (content.kind === 'video' && videoRef.current) {
         const v = videoRef.current;
         enforceTrimBounds(v);
+        const cur = Number.isFinite(v.currentTime) ? v.currentTime : 0;
+        const dur = Number.isFinite(v.duration) ? v.duration : 0;
+        const sig = `v|${content.mediaId ?? ''}|${Math.round(cur * 10)}|${Math.round(dur * 10)}|${v.paused}|${v.ended}`;
+        if (!force && sig === lastTelemetrySigRef.current) return;
+        lastTelemetrySigRef.current = sig;
         onTelemetry({
-          currentTime: Number.isFinite(v.currentTime) ? v.currentTime : 0,
-          duration: Number.isFinite(v.duration) ? v.duration : 0,
+          currentTime: cur,
+          duration: dur,
           paused: v.paused,
           ended: v.ended,
           mediaId: content.mediaId,
           activeKind: 'video',
         });
       } else {
+        const sig = `o|${content.kind}|${content.mediaId ?? ''}`;
+        if (!force && sig === lastTelemetrySigRef.current) return;
+        lastTelemetrySigRef.current = sig;
         onTelemetry({
           currentTime: 0,
           duration: 0,
@@ -382,8 +404,9 @@ export const CompositorLayer: React.FC<CompositorLayerProps> = ({
       }
     };
 
-    emit();
-    const timer = window.setInterval(emit, 120);
+    emit(true);
+    if (content.kind !== 'video') return;
+    const timer = window.setInterval(() => emit(false), 140);
     return () => window.clearInterval(timer);
   }, [isActive, content.kind, content.mediaId, content.cueId, content.loop, content.endAction, trimStart, trimEnd, onTelemetry, onVideoEnded]);
 
@@ -406,7 +429,7 @@ export const CompositorLayer: React.FC<CompositorLayerProps> = ({
         pointerEvents: 'none',
       }}
     >
-      {content.kind === 'video' && videoSrc && (
+      {shouldRenderContent && content.kind === 'video' && videoSrc && (
         <video
           ref={videoRef}
           src={videoSrc}
@@ -489,7 +512,7 @@ export const CompositorLayer: React.FC<CompositorLayerProps> = ({
         </>
       )}
 
-      {isCaptureKind && (
+      {shouldRenderContent && isCaptureKind && (
         <div className="relative h-full w-full overflow-hidden bg-black">
           <video
             ref={liveVideoRef}
@@ -505,7 +528,7 @@ export const CompositorLayer: React.FC<CompositorLayerProps> = ({
         </div>
       )}
 
-      {content.kind === 'web-url' && content.webUrl && (
+      {shouldRenderContent && content.kind === 'web-url' && content.webUrl && (
         <div className="relative h-full w-full overflow-hidden bg-black">
           <webview
             ref={webviewRef}
@@ -517,7 +540,7 @@ export const CompositorLayer: React.FC<CompositorLayerProps> = ({
         </div>
       )}
 
-      {content.kind === 'webcam' && (
+      {shouldRenderContent && content.kind === 'webcam' && (
         <WebcamFeed
           deviceId={content.webcamDeviceId}
           scaleMode={content.scaleMode}

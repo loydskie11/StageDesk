@@ -29,6 +29,7 @@ export const BgmAudioEngine: React.FC<BgmAudioEngineProps> = ({
   const bgmRef = useRef<BgmState>(bgm);
   const ftbRef = useRef<boolean>(ftb);
   const duckedRef = useRef<boolean>(false);
+  const lastTelemetrySigRef = useRef<string>('');
 
   bgmRef.current = bgm;
   ftbRef.current = ftb;
@@ -169,19 +170,27 @@ export const BgmAudioEngine: React.FC<BgmAudioEngineProps> = ({
     };
   }, [controlRef, computeTargetVolume, programVideoPlaying, rampVolume]);
 
-  // Report BGM telemetry (~5Hz)
+  // Report BGM telemetry (~4Hz) and skip redundant idle IPC sends
   useEffect(() => {
     const timer = window.setInterval(() => {
       const el = audioRef.current;
       if (!el) return;
+      const trackId = currentTrackIdRef.current ?? bgmRef.current.activeTrackId;
+      const cur = Number.isFinite(el.currentTime) ? el.currentTime : 0;
+      const dur = Number.isFinite(el.duration) ? el.duration : 0;
+      const playing = !el.paused && !el.ended;
+      const ducked = duckedRef.current && !el.paused;
+      const sig = `${trackId ?? ''}|${Math.round(cur * 4)}|${Math.round(dur * 4)}|${playing}|${ducked}`;
+      if (sig === lastTelemetrySigRef.current) return;
+      lastTelemetrySigRef.current = sig;
       onTelemetry({
-        trackId: currentTrackIdRef.current ?? bgmRef.current.activeTrackId,
-        currentTime: Number.isFinite(el.currentTime) ? el.currentTime : 0,
-        duration: Number.isFinite(el.duration) ? el.duration : 0,
-        playing: !el.paused && !el.ended,
-        ducked: duckedRef.current && !el.paused,
+        trackId,
+        currentTime: cur,
+        duration: dur,
+        playing,
+        ducked,
       });
-    }, 200);
+    }, 250);
 
     return () => {
       window.clearInterval(timer);
@@ -189,5 +198,5 @@ export const BgmAudioEngine: React.FC<BgmAudioEngineProps> = ({
     };
   }, [onTelemetry]);
 
-  return <audio ref={audioRef} preload="auto" className="hidden" />;
+  return <audio ref={audioRef} preload="metadata" className="hidden" />;
 };

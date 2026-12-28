@@ -106,13 +106,26 @@ const ProgramMonitorLayer: React.FC<{
   transitionDurationMs: number;
   transitionToken: number;
   activeVideoRef: React.MutableRefObject<HTMLVideoElement | null>;
-}> = ({ content, isActive, transitionDurationMs, transitionToken, activeVideoRef }) => {
+  liteSuppressVideo?: boolean;
+}> = ({ content, isActive, transitionDurationMs, transitionToken, activeVideoRef, liteSuppressVideo = false }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const animRef = useRef<CrossfadeAnimation | null>(null);
   const prevTokenRef = useRef<number>(transitionToken);
   const pauseTimerRef = useRef<number | null>(null);
   const pendingTrimSeekRef = useRef<boolean>(false);
+  const [shouldRenderContent, setShouldRenderContent] = useState<boolean>(isActive);
+
+  useEffect(() => {
+    if (isActive) {
+      setShouldRenderContent(true);
+      return;
+    }
+    const t = window.setTimeout(() => {
+      setShouldRenderContent(false);
+    }, Math.max(80, transitionDurationMs + 100));
+    return () => window.clearTimeout(t);
+  }, [isActive, transitionDurationMs, transitionToken]);
 
   const trimStart =
     typeof content.trimStartSec === 'number' && Number.isFinite(content.trimStartSec)
@@ -192,7 +205,17 @@ const ProgramMonitorLayer: React.FC<{
         <span className="font-mono text-[11px] tracking-[0.2em] text-zinc-700 uppercase">Standby / Black</span>
       )}
 
-      {content.kind === 'video' && content.filePath && (
+      {shouldRenderContent && content.kind === 'video' && content.filePath && liteSuppressVideo && (
+        <div className="flex flex-col items-center justify-center gap-1.5 px-6 text-center">
+          <Film className="h-7 w-7 text-zinc-400" />
+          <div className="text-xs font-semibold text-zinc-200">{content.title ?? 'AVP Video'}</div>
+          <div className="rounded border border-white/[0.08] bg-[#111317] px-2 py-0.5 font-mono text-[10px] text-zinc-400">
+            Playing LIVE on Display 2 · Low-RAM Mode
+          </div>
+        </div>
+      )}
+
+      {shouldRenderContent && content.kind === 'video' && content.filePath && !liteSuppressVideo && (
         <video
           ref={(el) => {
             localVideoRef.current = el;
@@ -307,6 +330,7 @@ export const MonitorDeck: React.FC<MonitorDeckProps> = ({
   const autoPlayOnTake = useSwitcherStore((s) => s.autoPlayOnTake);
   const autoAdvancePreview = useSwitcherStore((s) => s.autoAdvancePreview);
   const directLiveSlideNav = useSwitcherStore((s) => s.directLiveSlideNav);
+  const litePreviewMode = useSwitcherStore((s) => s.litePreviewMode);
 
   const setTransitionDurationMs = useSwitcherStore((s) => s.setTransitionDurationMs);
   const previewSeekRequest = useSwitcherStore((s) => s.previewSeekRequest);
@@ -314,6 +338,7 @@ export const MonitorDeck: React.FC<MonitorDeckProps> = ({
   const setAutoPlayOnTake = useSwitcherStore((s) => s.setAutoPlayOnTake);
   const setAutoAdvancePreview = useSwitcherStore((s) => s.setAutoAdvancePreview);
   const setDirectLiveSlideNav = useSwitcherStore((s) => s.setDirectLiveSlideNav);
+  const setLitePreviewMode = useSwitcherStore((s) => s.setLitePreviewMode);
   const setOutputConfig = useSwitcherStore((s) => s.setOutputConfig);
   const setInspectorTarget = useSwitcherStore((s) => s.setInspectorTarget);
   const toggleLogoOverlay = useSwitcherStore((s) => s.toggleLogoOverlay);
@@ -798,6 +823,18 @@ export const MonitorDeck: React.FC<MonitorDeckProps> = ({
               className="accent-zinc-200"
             />
           </label>
+          <label
+            className="flex items-center justify-between gap-2 text-zinc-400 hover:text-zinc-200 cursor-pointer"
+            title="Skip duplicate Program video playback on laptop while Display 2 is LIVE to save RAM & GPU on older PCs"
+          >
+            <span>Low-RAM Mode</span>
+            <input
+              type="checkbox"
+              checked={litePreviewMode}
+              onChange={(e) => setLitePreviewMode(e.target.checked)}
+              className="accent-zinc-200"
+            />
+          </label>
         </div>
 
         {/* Quick Layer C Tally Pills */}
@@ -937,6 +974,7 @@ export const MonitorDeck: React.FC<MonitorDeckProps> = ({
             transitionDurationMs={program.transitionType === 'cut' ? 0 : program.transitionDurationMs}
             transitionToken={program.transitionToken}
             activeVideoRef={programMirrorVideoRef}
+            liteSuppressVideo={litePreviewMode && outputConfig.isLive}
           />
           <ProgramMonitorLayer
             content={program.layerB}
@@ -944,6 +982,7 @@ export const MonitorDeck: React.FC<MonitorDeckProps> = ({
             transitionDurationMs={program.transitionType === 'cut' ? 0 : program.transitionDurationMs}
             transitionToken={program.transitionToken}
             activeVideoRef={programMirrorVideoRef}
+            liteSuppressVideo={litePreviewMode && outputConfig.isLive}
           />
 
           {/* Live Mirror of Layer C (Standby, Custom Images, Logo, Lower-Third, Timer) */}
