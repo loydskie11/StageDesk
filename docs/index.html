@@ -953,7 +953,7 @@
             <div class="dl-pop-options">
               <a
                 id="popBtnPortable"
-                href="https://github.com/loydskie11/StageDesk-Local-VMix/releases"
+                href="https://github.com/loydskie11/StageDesk/releases"
                 class="dl-opt"
               >
                 <div class="dl-opt-main">
@@ -972,7 +972,7 @@
 
               <a
                 id="popBtnSetup"
-                href="https://github.com/loydskie11/StageDesk-Local-VMix/releases"
+                href="https://github.com/loydskie11/StageDesk/releases"
                 class="dl-opt"
               >
                 <div class="dl-opt-main">
@@ -1004,7 +1004,7 @@
               </button>
               <div class="dl-prev-list" id="prevVersionsList">
                 <a
-                  href="https://github.com/loydskie11/StageDesk-Local-VMix/releases"
+                  href="https://github.com/loydskie11/StageDesk/releases"
                   target="_blank"
                   rel="noopener"
                   class="dl-prev-fallback"
@@ -1031,7 +1031,7 @@
       <div class="hero-actions">
         <a
           id="btnPortable"
-          href="https://github.com/loydskie11/StageDesk-Local-VMix/releases"
+          href="https://github.com/loydskie11/StageDesk/releases"
           class="btn-pill"
         >
           <span>Download Portable (.exe)</span>
@@ -1044,7 +1044,7 @@
 
         <a
           id="btnSetup"
-          href="https://github.com/loydskie11/StageDesk-Local-VMix/releases"
+          href="https://github.com/loydskie11/StageDesk/releases"
           class="btn-secondary"
         >
           <span>Download Windows Installer</span>
@@ -1253,7 +1253,7 @@
         <div class="hero-actions" style="margin-top: 0;">
           <a
             id="btnBottomDownload"
-            href="https://github.com/loydskie11/StageDesk-Local-VMix/releases"
+            href="https://github.com/loydskie11/StageDesk/releases"
             class="btn-pill"
           >
             <span>Download StageDesk Free</span>
@@ -1264,7 +1264,7 @@
             </span>
           </a>
           <a
-            href="https://github.com/loydskie11/StageDesk-Local-VMix"
+            href="https://github.com/loydskie11/StageDesk"
             target="_blank"
             rel="noopener"
             class="btn-secondary"
@@ -1280,9 +1280,9 @@
     <footer>
       <div>StageDesk · Free &amp; Open-Source (MIT License) · Built by Jhon Lyod Saquilon</div>
       <div class="footer-links">
-        <a href="https://github.com/loydskie11/StageDesk-Local-VMix" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://github.com/loydskie11/StageDesk-Local-VMix/releases" target="_blank" rel="noopener">All Releases</a>
-        <a href="https://github.com/loydskie11/StageDesk-Local-VMix/issues" target="_blank" rel="noopener">Feedback &amp; Issues</a>
+        <a href="https://github.com/loydskie11/StageDesk" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/loydskie11/StageDesk/releases" target="_blank" rel="noopener">All Releases</a>
+        <a href="https://github.com/loydskie11/StageDesk/issues" target="_blank" rel="noopener">Feedback &amp; Issues</a>
       </div>
     </footer>
   </div>
@@ -1407,7 +1407,7 @@
     // Fetch GitHub Releases once (cached 10 mins in sessionStorage to respect GitHub 60/hr limit)
     const RELEASES_CACHE_KEY = 'stagedesk_releases_v1';
     const RELEASES_TTL_MS = 10 * 60 * 1000;
-    const RELEASES_URL = 'https://api.github.com/repos/loydskie11/StageDesk-Local-VMix/releases?per_page=8';
+    const RELEASES_URL = 'https://api.github.com/repos/loydskie11/StageDesk/releases?per_page=8';
 
     const formatReleaseDate = (iso) => {
       if (!iso) return '';
@@ -1499,7 +1499,7 @@
 
         const allLink = document.createElement('a');
         allLink.className = 'dl-prev-fallback';
-        allLink.href = 'https://github.com/loydskie11/StageDesk-Local-VMix/releases';
+        allLink.href = 'https://github.com/loydskie11/StageDesk/releases';
         allLink.target = '_blank';
         allLink.rel = 'noopener';
         allLink.textContent = 'All releases on GitHub →';

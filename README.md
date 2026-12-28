@@ -10,7 +10,7 @@ A free, open-source, 100% local Windows desktop switcher (**Electron + React + T
 
 ## Download (Windows — No Setup Required)
 
-Grab the latest standalone build from **[GitHub Releases](https://github.com/loydskie11/StageDesk-Local-VMix/releases)**:
+Grab the latest standalone build from **[GitHub Releases](https://github.com/loydskie11/StageDesk/releases)**:
 - **`StageDesk-Portable-2.2.0.exe`** — Zero-install single executable (run from Desktop or USB)
 - **`StageDesk-Setup-2.2.0.exe`** — Standard Windows installer
 
