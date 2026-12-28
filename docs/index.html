@@ -15,6 +15,7 @@
     href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="40b73c77-a073-4fa1-8738-a8218a52b882"></script>
   <style>
     :root {
       --bg-deep: #020817;
@@ -955,6 +956,8 @@
                 id="popBtnPortable"
                 href="https://github.com/loydskie11/StageDesk/releases"
                 class="dl-opt"
+                data-umami-event="download-portable"
+                data-umami-event-source="navbar-popover"
               >
                 <div class="dl-opt-main">
                   <div class="dl-opt-name">
@@ -974,6 +977,8 @@
                 id="popBtnSetup"
                 href="https://github.com/loydskie11/StageDesk/releases"
                 class="dl-opt"
+                data-umami-event="download-installer"
+                data-umami-event-source="navbar-popover"
               >
                 <div class="dl-opt-main">
                   <div class="dl-opt-name">
@@ -1033,6 +1038,8 @@
           id="btnPortable"
           href="https://github.com/loydskie11/StageDesk/releases"
           class="btn-pill"
+          data-umami-event="download-portable"
+          data-umami-event-source="hero"
         >
           <span>Download Portable (.exe)</span>
           <span class="btn-circle" aria-hidden="true">
@@ -1046,6 +1053,8 @@
           id="btnSetup"
           href="https://github.com/loydskie11/StageDesk/releases"
           class="btn-secondary"
+          data-umami-event="download-installer"
+          data-umami-event-source="hero"
         >
           <span>Download Windows Installer</span>
         </a>
@@ -1255,6 +1264,8 @@
             id="btnBottomDownload"
             href="https://github.com/loydskie11/StageDesk/releases"
             class="btn-pill"
+            data-umami-event="download-portable"
+            data-umami-event-source="bottom-cta"
           >
             <span>Download StageDesk Free</span>
             <span class="btn-circle" aria-hidden="true">
@@ -1473,6 +1484,9 @@
             a.className = 'dl-prev-link';
             a.href = pAsset.browser_download_url;
             a.textContent = 'Portable';
+            a.setAttribute('data-umami-event', 'download-previous-version');
+            a.setAttribute('data-umami-event-version', rel.tag_name || 'unknown');
+            a.setAttribute('data-umami-event-type', 'portable');
             links.appendChild(a);
           }
           if (sAsset?.browser_download_url) {
@@ -1480,6 +1494,9 @@
             a.className = 'dl-prev-link';
             a.href = sAsset.browser_download_url;
             a.textContent = 'Setup';
+            a.setAttribute('data-umami-event', 'download-previous-version');
+            a.setAttribute('data-umami-event-version', rel.tag_name || 'unknown');
+            a.setAttribute('data-umami-event-type', 'installer');
             links.appendChild(a);
           }
           if (!pAsset && !sAsset && rel.html_url) {
