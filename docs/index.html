@@ -138,6 +138,7 @@
     .btn-pill {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 16px;
       min-height: 46px;
       padding: 8px 10px 8px 28px;
@@ -147,6 +148,8 @@
       font-size: 15px;
       font-weight: 700;
       letter-spacing: -0.01em;
+      white-space: nowrap;
+      flex-shrink: 0;
       box-shadow: 0 12px 32px rgba(0, 10, 38, 0.45), 0 0 24px rgba(0, 174, 255, 0.24);
       transition: transform 150ms ease, box-shadow 150ms ease;
       cursor: pointer;
@@ -190,6 +193,7 @@
       color: #e6f3ff;
       font-size: 15px;
       font-weight: 600;
+      white-space: nowrap;
       transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
     }
 
@@ -890,10 +894,131 @@
         padding: 0 20px;
       }
       .hero {
-        padding: 118px 0 48px;
+        padding: 112px 0 48px;
       }
       section.block {
         padding: 54px 0;
+      }
+      footer {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 14px;
+        padding: 28px 0 44px;
+        line-height: 1.6;
+      }
+      .footer-links {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 20px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 0 16px;
+      }
+      nav {
+        height: 64px;
+        gap: 10px;
+      }
+      .brand {
+        font-size: 17px;
+        gap: 8px;
+      }
+      .brand svg {
+        height: 22px;
+      }
+      .btn-pill.nav-cta {
+        min-height: 38px;
+        padding: 5px 6px 5px 14px;
+        font-size: 13px;
+        gap: 8px;
+      }
+      .btn-pill.nav-cta .btn-circle {
+        width: 26px;
+        height: 26px;
+      }
+      .btn-pill.nav-cta .btn-circle svg {
+        width: 12px;
+        height: 12px;
+      }
+      .dl-popover {
+        width: min(336px, calc(100vw - 32px));
+        padding: 15px;
+        top: calc(100% + 10px);
+      }
+      .hero {
+        padding: 96px 0 40px;
+      }
+      .kicker {
+        font-size: 12.5px;
+        margin-bottom: 14px;
+      }
+      .hero-actions {
+        margin-top: 26px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        max-width: 310px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .hero-actions .btn-pill,
+      .hero-actions .btn-secondary {
+        width: 100%;
+        font-size: 14.5px;
+      }
+      .laptop-stage {
+        margin-top: 38px;
+      }
+      .laptop-lid {
+        padding: 7px 7px 11px;
+        border-radius: 14px 14px 4px 4px;
+      }
+      .tour-shell {
+        padding: 14px;
+        border-radius: 18px;
+      }
+      .seg-dock {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        padding: 5px;
+        border-radius: 14px;
+      }
+      .seg-btn {
+        min-height: 38px;
+        padding: 8px 10px;
+        font-size: 12.5px;
+        border-radius: 10px;
+      }
+      .showcase-caption {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        padding: 12px 14px;
+      }
+      .card {
+        padding: 22px 20px;
+        border-radius: 18px;
+      }
+      .cta-box {
+        padding: 36px 20px;
+        border-radius: 22px;
+      }
+      .cta-box .hero-actions {
+        margin-top: 0;
+      }
+      details.faq-item {
+        padding: 16px 18px;
+      }
+      details.faq-item summary {
+        font-size: 15px;
+      }
+      footer {
+        font-size: 12.5px;
       }
     }
   </style>
