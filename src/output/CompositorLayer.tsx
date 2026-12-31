@@ -70,16 +70,17 @@ export const CompositorLayer: React.FC<CompositorLayerProps> = ({
   const pendingTrimSeekRef = useRef<boolean>(false);
   const trimEndFiredRef = useRef<boolean>(false);
   const lastTelemetrySigRef = useRef<string>('');
-  const [shouldRenderContent, setShouldRenderContent] = useState<boolean>(isActive);
+  const [keepMounted, setKeepMounted] = useState<boolean>(isActive);
+  const shouldRenderContent = isActive || keepMounted;
 
   // Release inactive heavy media/capture decoders once fade-out completes
   useEffect(() => {
     if (isActive) {
-      setShouldRenderContent(true);
+      setKeepMounted(true);
       return;
     }
     const t = window.setTimeout(() => {
-      setShouldRenderContent(false);
+      setKeepMounted(false);
     }, Math.max(80, transitionDurationMs + 100));
     return () => window.clearTimeout(t);
   }, [isActive, transitionDurationMs, transitionToken]);
@@ -194,7 +195,7 @@ export const CompositorLayer: React.FC<CompositorLayerProps> = ({
     if (!el || typeof el.setSinkId !== 'function') return;
     const sinkId = audioDeviceId || 'default';
     void el.setSinkId(sinkId).catch(() => {});
-  }, [audioDeviceId, content.filePath]);
+  }, [audioDeviceId, content.filePath, shouldRenderContent]);
 
   // Smooth volume ramp on transitions, FTB, mute, or slider moves
   useEffect(() => {
@@ -243,7 +244,7 @@ export const CompositorLayer: React.FC<CompositorLayerProps> = ({
         volumeRafRef.current = null;
       }
     };
-  }, [isActive, ftb, masterVolume, masterMuted, content.kind, content.mediaId, content.filePath, content.cueVolume, transitionDurationMs, transitionToken]);
+  }, [isActive, ftb, masterVolume, masterMuted, content.kind, content.mediaId, content.filePath, content.cueVolume, transitionDurationMs, transitionToken, shouldRenderContent]);
 
   // Handle video start when layer becomes active, and delayed pause when fading out
   useEffect(() => {
@@ -285,7 +286,7 @@ export const CompositorLayer: React.FC<CompositorLayerProps> = ({
         pauseTimerRef.current = null;
       }
     };
-  }, [isActive, content.kind, content.mediaId, content.filePath, content.autoPlay, transitionToken, transitionDurationMs, trimStart]);
+  }, [isActive, content.kind, content.mediaId, content.filePath, content.autoPlay, transitionToken, transitionDurationMs, trimStart, shouldRenderContent]);
 
   // Attach Electron desktopCapturer stream for Live PPT OR Chrome/Window Capture
   useEffect(() => {
@@ -433,6 +434,7 @@ export const CompositorLayer: React.FC<CompositorLayerProps> = ({
         <video
           ref={videoRef}
           src={videoSrc}
+          autoPlay={isActive && content.autoPlay !== false}
           loop={Boolean(content.loop) && trimEnd === undefined}
           playsInline
           preload="auto"

@@ -114,15 +114,16 @@ const ProgramMonitorLayer: React.FC<{
   const prevTokenRef = useRef<number>(transitionToken);
   const pauseTimerRef = useRef<number | null>(null);
   const pendingTrimSeekRef = useRef<boolean>(false);
-  const [shouldRenderContent, setShouldRenderContent] = useState<boolean>(isActive);
+  const [keepMounted, setKeepMounted] = useState<boolean>(isActive);
+  const shouldRenderContent = isActive || keepMounted;
 
   useEffect(() => {
     if (isActive) {
-      setShouldRenderContent(true);
+      setKeepMounted(true);
       return;
     }
     const t = window.setTimeout(() => {
-      setShouldRenderContent(false);
+      setKeepMounted(false);
     }, Math.max(80, transitionDurationMs + 100));
     return () => window.clearTimeout(t);
   }, [isActive, transitionDurationMs, transitionToken]);
@@ -193,7 +194,7 @@ const ProgramMonitorLayer: React.FC<{
         pauseTimerRef.current = null;
       }
     };
-  }, [isActive, content.kind, content.filePath, content.autoPlay, transitionToken, transitionDurationMs, activeVideoRef, trimStart]);
+  }, [isActive, content.kind, content.filePath, content.autoPlay, transitionToken, transitionDurationMs, activeVideoRef, trimStart, shouldRenderContent]);
 
   return (
     <div
@@ -224,6 +225,7 @@ const ProgramMonitorLayer: React.FC<{
           key={content.filePath}
           src={buildMediaUrl(content.filePath)}
           muted
+          autoPlay={isActive && content.autoPlay !== false}
           loop={Boolean(content.loop) && trimEnd === undefined}
           playsInline
           onLoadedMetadata={(e) => {

@@ -1,6 +1,6 @@
 {
   "name": "stagedesk",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "license": "MIT",
   "description": "StageDesk — Local Unified AVP & PowerPoint LED Wall Switcher",
   "private": true,
